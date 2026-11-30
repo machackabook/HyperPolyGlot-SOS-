@@ -7,11 +7,22 @@ const encoder = new TextEncoder();
 const MAX_TAG_BYTES = 128;
 const MAX_MERKLE_LEAVES = 100000;
 
+function compareCodePoints(a, b) {
+  const aa = Array.from(a, ch => ch.codePointAt(0));
+  const bb = Array.from(b, ch => ch.codePointAt(0));
+  for (let i = 0; i < Math.min(aa.length, bb.length); i++) if (aa[i] !== bb[i]) return aa[i] - bb[i];
+  return aa.length - bb.length;
+}
+
 export function canonicalJSON(value) {
   const active = new Set();
   function normalize(item) {
     if (item === null || typeof item === 'boolean') return item;
-    if (typeof item === 'string') return item.normalize('NFC');
+    if (typeof item === 'string') {
+      const normalized = item.normalize('NFC');
+      for (const ch of normalized) { const cp = ch.codePointAt(0); if (cp >= 0xd800 && cp <= 0xdfff) throw new TypeError('Unpaired Unicode surrogate'); }
+      return normalized;
+    }
     if (typeof item === 'number') {
       if (!Number.isFinite(item)) throw new TypeError('Non-finite JSON number');
       return item;
@@ -26,14 +37,15 @@ export function canonicalJSON(value) {
     if (typeof item === 'object' && Object.getPrototypeOf(item) === Object.prototype) {
       if (active.has(item)) throw new TypeError('Cyclic JSON value');
       active.add(item);
-      const out = {};
+      const out = Object.create(null);
       for (const key of Object.keys(item)) {
         const normalizedKey = key.normalize('NFC');
+        for (const ch of normalizedKey) { const cp = ch.codePointAt(0); if (cp >= 0xd800 && cp <= 0xdfff) throw new TypeError('Unpaired Unicode surrogate'); }
         if (Object.hasOwn(out, normalizedKey)) throw new TypeError('NFC key collision');
         out[normalizedKey] = normalize(item[key]);
       }
       active.delete(item);
-      return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
+      return Object.fromEntries(Object.entries(out).sort(([a], [b]) => compareCodePoints(a, b)));
     }
     throw new TypeError('Only JSON-compatible values are accepted');
   }
