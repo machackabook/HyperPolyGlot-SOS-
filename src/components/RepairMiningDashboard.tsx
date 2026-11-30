@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Activity, Archive, CheckCircle2, FileCode2, FileImage, FileText, HardDrive, Lock, RefreshCw, ShieldCheck, X } from 'lucide-react';
+import { Activity, Archive, CheckCircle2, FileCode2, HardDrive, Lock, RefreshCw, ShieldCheck, X } from 'lucide-react';
 
 type IntakeRecord = {
   name: string; size: number; type: string; sha256: string;
