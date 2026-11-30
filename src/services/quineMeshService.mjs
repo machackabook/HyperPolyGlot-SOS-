@@ -1,3 +1,4 @@
+import { sha256Hex } from './gaiaCryptoCommitments.mjs';
 /** Authenticated browser-to-localhost bridge for HyperTerminal Polyglot Quine OS.
  * Never automatically connects or authorizes host-level commands. */
 import {gaiaAuthorizationGate} from './gaiaAuthorizationGate.mjs';
@@ -186,9 +187,8 @@ export function createQuineMeshService({fetchFn,WebSocketCtor,clock}={}){
   }else throw Error('Unknown local response encoding');
   const bytes=new TextEncoder().encode(plain);
   if(bytes.byteLength!==seed.bytes ||bytes.byteLength>30000)throw Error('Seed size mismatch');
-  if(typeof seed.sha256==='string'&&globalThis.crypto?.subtle){
-   const digest=await globalThis.crypto.subtle.digest('SHA-256',bytes);
-   const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+  if(typeof seed.sha256==='string'){
+   const actual=await sha256Hex(bytes);
    if(actual!==seed.sha256)throw Error('Seed content hash mismatch');
   }
   return {...response,text:plain,transport:{encoding:seed.encoding,

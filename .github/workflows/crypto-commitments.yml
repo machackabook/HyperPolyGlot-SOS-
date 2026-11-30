@@ -1,0 +1,27 @@
+name: GAIA cryptographic commitment tests
+
+on:
+  pull_request:
+    paths:
+      - "src/services/gaiaCryptoCommitments.mjs"
+      - "src/services/gaiaNeutronalityV15.mjs"
+      - "src/services/quineMeshService.mjs"
+      - "tests/gaiaCryptoCommitments.test.mjs"
+      - "package.json"
+      - ".github/workflows/crypto-commitments.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  crypto-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify cryptographic vectors and proofs
+        run: npm run test:crypto

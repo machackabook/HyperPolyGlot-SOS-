@@ -10,11 +10,13 @@ import { XYouTubeAICard } from './components/XYouTubeAICard';
 import { GaiaConnectionCenter } from './components/GaiaConnectionCenter';
 import { CrystallineCrossvoidGate } from './components/CrystallineCrossvoidGate';
 import { NexusSystemPages } from './components/NexusSystemPages';
+import { RepairMiningDashboard } from './components/RepairMiningDashboard';
 import { EnvironmentState } from './types';
 import { DEFAULT_RGB_LED_CONFIG } from './services/colorProfileService';
 import { DEFAULT_YOUTUBE_STATE } from './services/youtubeService';
 
 export function App() {
+  const [repairMiningOpen, setRepairMiningOpen] = useState(false);
   // Global Environment State governing the 100% Background Visual Renderer & Terminal
   const [envState, setEnvState] = useState<EnvironmentState>({
     topology: 'torus',
@@ -74,6 +76,10 @@ export function App() {
       <div role="status" className="pointer-events-none fixed left-3 top-3 z-40 max-w-[260px] rounded-lg border border-slate-700/70 bg-slate-950/75 px-2 py-1 text-[10px] text-slate-300 backdrop-blur-md">
         PUBLIC TERMINAL · GUEST BY DEFAULT
       </div>
+      <button onClick={() => setRepairMiningOpen(true)} className="fixed right-3 top-3 z-40 rounded-lg border border-cyan-400/40 bg-slate-950/85 px-3 py-2 text-[10px] font-bold tracking-wide text-cyan-200 shadow-lg hover:bg-cyan-950/80">
+        REPAIR / MINE
+      </button>
+      <RepairMiningDashboard isOpen={repairMiningOpen} onClose={() => setRepairMiningOpen(false)} />
       {/* Dynamic YouTube Background Video Player & Content Transition Layer */}
       <YouTubeBackgroundPlayer envState={envState} setEnvState={setEnvState} />
       {/* Optional X/Grok chat card: authenticated local provider and genuine YouTube embed. */}
