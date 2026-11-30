@@ -39,6 +39,7 @@ test('Merkle inclusion proofs verify across odd and even trees', async () => {
 });
 
 test('HMAC receipt verification authenticates exact message bytes', async () => {
+  await assert.rejects(() => hmacSha256(new Uint8Array(16), 'receipt'), /32 bytes/);
   const key = new Uint8Array(32).fill(7);
   const mac = await hmacSha256(key, 'receipt');
   assert.equal(await verifyHmacSha256(key, 'receipt', mac), true);
