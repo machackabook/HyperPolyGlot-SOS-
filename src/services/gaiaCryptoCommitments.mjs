@@ -25,6 +25,7 @@ export function canonicalJSON(value) {
     }
     if (typeof item === 'number') {
       if (!Number.isFinite(item)) throw new TypeError('Non-finite JSON number');
+      if (Number.isInteger(item) && !Number.isSafeInteger(item)) throw new RangeError('Unsafe integer-valued number');
       return item;
     }
     if (Array.isArray(item)) {
