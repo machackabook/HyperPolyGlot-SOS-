@@ -84,7 +84,7 @@ export async function domainHash(tag, payload) {
   framed.set(tagBytes, 2);
   view.setBigUint64(2 + tagBytes.length, BigInt(data.length), false);
   framed.set(data, 10 + tagBytes.length);
-  return sha256Bytes(concat(encoder.encode('GAIA\\0' + GAIA_CRYPTO_SCHEMA + '\\0'), framed));
+  return sha256Bytes(concat(encoder.encode('GAIA\0' + GAIA_CRYPTO_SCHEMA + '\\0'), framed));
 }
 
 export async function hashCanonical(tag, value) {
