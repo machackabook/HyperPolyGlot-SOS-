@@ -78,12 +78,12 @@ export async function domainHash(tag, payload) {
   const tagBytes = encoder.encode(tag);
   const data = typeof payload === 'string' ? encoder.encode(payload) : new Uint8Array(payload);
   if (tagBytes.length > MAX_TAG_BYTES) throw new RangeError('Domain tag too long');
-  const framed = new Uint8Array(4 + tagBytes.length + data.length);
+  const framed = new Uint8Array(10 + tagBytes.length + data.length);
   const view = new DataView(framed.buffer);
   view.setUint16(0, tagBytes.length, false);
   framed.set(tagBytes, 2);
-  view.setUint16(2 + tagBytes.length, 0, false); // reserved framing version
-  framed.set(data, 4 + tagBytes.length);
+  view.setBigUint64(2 + tagBytes.length, BigInt(data.length), false);
+  framed.set(data, 10 + tagBytes.length);
   return sha256Bytes(concat(encoder.encode('GAIA\\0' + GAIA_CRYPTO_SCHEMA + '\\0'), framed));
 }
 
