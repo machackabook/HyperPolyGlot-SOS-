@@ -23,7 +23,8 @@ test('canonical JSON sorts keys, normalizes NFC and rejects collisions', () => {
 });
 
 test('canonical JSON matches cross-runtime number and Unicode ordering', () => {
-  assert.equal(canonicalJSON({a: 1.0, b: 1e-6, c: 1e-7, d: 1e20, e: 1e21}), '{"a":1,"b":0.000001,"c":1e-7,"d":100000000000000000000,"e":1e+21}');
+  assert.equal(canonicalJSON({a: 1.0, b: 1e-6, c: 1e-7, d: -2.5}), '{"a":1,"b":0.000001,"c":1e-7,"d":-2.5}');
+  assert.throws(() => canonicalJSON({large: 1e20}), /Unsafe integer/);
   assert.equal(canonicalJSON({'𐀀': 1, '': 2}), '{"":2,"𐀀":1}');
   assert.throws(() => canonicalJSON('\ud800'), /surrogate/);
 });
