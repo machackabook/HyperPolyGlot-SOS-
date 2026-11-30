@@ -1,3 +1,4 @@
+import { canonicalJSON, hashCanonical } from './gaiaCryptoCommitments.mjs';
 /**
  * Neutronality V15 — portable, bounded, append-only project-state summaries.
  * The 16-character fingerprint requested in V15 is useful as a display label,
@@ -63,7 +64,9 @@ async function validateImported(item){
  if(typeof item.id!=='string'||!/^[a-f0-9]{24}$/.test(item.id))throw TypeError('Invalid record identifier');
  const normalized=normalizePayload({kind:item.kind,intent:item.intent,sourceRef:item.sourceRef,metrics:item.metrics});
  const material={id:item.id,timestamp:item.timestamp,...normalized};
- if(item.hash!==await sha256(canonical(material)))throw Error('Fingerprint mismatch');
+ const legacyHash=await sha256(canonical(material));
+ const commitmentHash=await hashCanonical('gaia/neutronality/event/v16',material);
+ if(item.hash!==legacyHash&&item.hash!==commitmentHash)throw Error('Fingerprint mismatch');
  return Object.freeze({...material,hash:item.hash});
 }
 export function createNeutronalityFabric({storage=null,maxEntries=256}={}){
@@ -85,7 +88,7 @@ export function createNeutronalityFabric({storage=null,maxEntries=256}={}){
     globalThis.crypto.getRandomValues(idBytes);
     const id=[...idBytes].map(b=>b.toString(16).padStart(2,'0')).join('');
     const timestamp=Date.now(),material={id,timestamp,...normalized};
-    const item=Object.freeze({...material,hash:await sha256(canonical(material))});
+    const item=Object.freeze({...material,hash:await hashCanonical('gaia/neutronality/event/v16',material)});
     const candidate=[...entries.slice(-(maxEntries-1)),item];
     if(storage)storage.setItem(STORAGE_KEY,JSON.stringify(candidate));
     entries=candidate;serial++;emit();
