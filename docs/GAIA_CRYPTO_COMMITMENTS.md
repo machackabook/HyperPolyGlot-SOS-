@@ -11,7 +11,7 @@ Status: Proposed integration on `gaia-crypto-commitments/finale`
 
 - `sha256Bytes` / `sha256Hex`: exact-byte SHA-256 checksums.
 - `doubleSha256Bytes` / `doubleSha256Hex`: Bitcoin-compatible SHA256(SHA256(data)).
-- `canonicalJSON`: deterministic JSON with sorted keys, Unicode NFC normalization, cycle rejection and finite-number checks.
+- ``canonicalJSON`: deterministic JSON with Unicode code-point key ordering, NFC normalization, cycle rejection, finite-number checks and safe integer-valued number bounds.
 - `domainHash` / `hashCanonical`: length-framed, purpose-specific commitments.
 - `merkleRoot`, `merkleProof`, `verifyMerkleProof`: ordered inclusion commitments.
 - `hmacSha256`, `verifyHmacSha256`: keyed receipt authentication using externally provisioned secrets.
