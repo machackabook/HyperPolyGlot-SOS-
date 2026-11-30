@@ -173,6 +173,7 @@ export function verifyLeadingZeroWork(digest, zeroBits) {
 }
 
 export async function hmacSha256(keyBytes, message) {
+  if (new Uint8Array(keyBytes).length < 32) throw new RangeError('HMAC key must be at least 32 bytes');
   const key = await requireSubtle().importKey('raw', new Uint8Array(keyBytes),
     { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return new Uint8Array(await requireSubtle().sign('HMAC', key,
@@ -180,6 +181,7 @@ export async function hmacSha256(keyBytes, message) {
 }
 
 export async function verifyHmacSha256(keyBytes, message, signatureBytes) {
+  if (new Uint8Array(keyBytes).length < 32) return false;
   const key = await requireSubtle().importKey('raw', new Uint8Array(keyBytes),
     { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
   return requireSubtle().verify('HMAC', key, new Uint8Array(signatureBytes),
